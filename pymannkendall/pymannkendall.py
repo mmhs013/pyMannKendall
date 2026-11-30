@@ -331,7 +331,7 @@ def yue_wang_modification_test(x_old, alpha = 0.05, lag=None):
     Input: This function checks the Modified Mann-Kendall (MK) test using Yue and Wang (2004) method.
         x: a vector (list, numpy array or pandas series) data
         alpha: significance level (0.05 default)
-        lag: No. of First Significant Lags (default None, You can use 1 for considering first 1 lags, which also proposed by Yue and Wang (2004))
+        lag: No. of First Lags (default None = 1, i.e. the lag-1 correction proposed by Yue and Wang (2004); use a larger value to consider more lags)
     Output:
         trend: tells the trend (increasing, decreasing or no trend)
         h: True (if trend is present) or False (if trend is absence)
@@ -358,10 +358,13 @@ def yue_wang_modification_test(x_old, alpha = 0.05, lag=None):
     Tau = s/(.5*n*(n-1))
     
     # Yue and Wang (2004) variance correction
+    # Yue and Wang (2004) propose correcting the variance using the first
+    # lag only, so the default is lag=1. Summing the weighted autocorrelation
+    # over all lags without significance screening shrinks var(S) on
+    # independent data and inflates |Z| (see issue #41).
     if lag is None:
-        lag = n
-    else:
-        lag = lag + 1
+        lag = 1
+    lag = lag + 1
 
     # detrending
     slope, intercept = sens_slope(x_old)

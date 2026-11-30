@@ -214,14 +214,16 @@ def test_yue_wang_modification_test(NoTrendData, TrendData, arbitrary_1d_data):
     assert TrendRes.s == 64620.0
     
     # check with arbitrary data
+    # expectations updated for the lag=None -> lag=1 default fix (issue #41);
+    # the default now matches yue_wang_modification_test(..., lag=1)
     result = mk.yue_wang_modification_test(arbitrary_1d_data)
-    assert result.trend == 'decreasing'
-    assert result.h == True
-    np.testing.assert_allclose(result.p, 0.008401398144858296)
-    np.testing.assert_allclose(result.z, -2.6354977553857504)
+    assert result.trend == 'no trend'
+    assert result.h == False
+    np.testing.assert_allclose(result.p, 0.5433112864060043)
+    np.testing.assert_allclose(result.z, -0.6078133313683783)
     assert result.Tau == -0.03153167653875869
     assert result.s == -1959.0
-    np.testing.assert_allclose(result.var_s, 551950.4269211816)
+    np.testing.assert_allclose(result.var_s, 10377313.384506395)
     
 def test_yue_wang_modification_test_lag1(NoTrendData, TrendData, arbitrary_1d_data):
     # check with no trend data
