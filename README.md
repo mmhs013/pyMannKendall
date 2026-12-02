@@ -66,7 +66,9 @@ And all Mann-Kendall tests return a named tuple which contained:
 - **slope**: Theil-Sen estimator/slope
 - **intercept**: intercept of Kendall-Theil Robust Line, for seasonal test, full period cycle consider as unit time step
 
-sen's slope function required data vector. seasonal sen's slope also has optional input period, which by the default value is 12. Both sen's slope function return only slope value.
+`sens_slope(x)` returns a named tuple with `slope` and `intercept`. The slope is the change in value per observation interval. The estimator uses positions in the input vector as time coordinates. For regularly spaced data with a missing observation, keep its position with `np.nan`. For example, `sens_slope([10, np.nan, 30]).slope` is 10 per interval, while `sens_slope([10, 30]).slope` is 20.
+
+`seasonal_sens_slope(x, period=12)` also returns `slope` and `intercept`. Its slope is expressed per complete seasonal cycle (for example, per year for monthly data with `period=12`).
 
 ## Dependencies
 
