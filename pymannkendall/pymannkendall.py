@@ -49,6 +49,12 @@ def __missing_values_analysis(x, method = 'skip'):
     return x, n
 
 	
+# Positions (1-based) of the values kept by __missing_values_analysis
+def __time_positions(x):
+    keep = ~np.isnan(x).reshape(len(x), -1).any(axis=1)
+    return np.arange(1, len(x)+1)[keep]
+
+	
 # ACF Calculation
 def __acf(x, nlags):
     y = x - x.mean()
@@ -287,6 +293,7 @@ def hamed_rao_modification_test(x_old, alpha = 0.05, lag=None):
     """
     res = namedtuple('Modified_Mann_Kendall_Test_Hamed_Rao_Approach', ['trend', 'h', 'p', 'z', 'Tau', 's', 'var_s', 'slope', 'intercept'])
     x, c = __preprocessing(x_old)
+    t = __time_positions(x)
     x, n = __missing_values_analysis(x, method = 'skip')
     
     s = __mk_score(x, n)
@@ -302,7 +309,7 @@ def hamed_rao_modification_test(x_old, alpha = 0.05, lag=None):
     # detrending
     # x_detrend = x - np.multiply(range(1,n+1), np.median(x))
     slope, intercept = sens_slope(x_old)
-    x_detrend = x - np.arange(1,n+1) * slope
+    x_detrend = x - t * slope
     I = rankdata(x_detrend)
     
     # account for autocorrelation
@@ -351,6 +358,7 @@ def yue_wang_modification_test(x_old, alpha = 0.05, lag=None):
     """
     res = namedtuple('Modified_Mann_Kendall_Test_Yue_Wang_Approach', ['trend', 'h', 'p', 'z', 'Tau', 's', 'var_s', 'slope', 'intercept'])
     x, c = __preprocessing(x_old)
+    t = __time_positions(x)
     x, n = __missing_values_analysis(x, method = 'skip')
     
     s = __mk_score(x, n)
@@ -365,7 +373,7 @@ def yue_wang_modification_test(x_old, alpha = 0.05, lag=None):
 
     # detrending
     slope, intercept = sens_slope(x_old)
-    x_detrend = x - np.arange(1,n+1) * slope
+    x_detrend = x - t * slope
     
     # account for autocorrelation
     acf_1 = __acf(x_detrend, nlags=lag-1)
@@ -449,11 +457,12 @@ def trend_free_pre_whitening_modification_test(x_old, alpha = 0.05):
     res = namedtuple('Modified_Mann_Kendall_Test_Trend_Free_PreWhitening_Approach', ['trend', 'h', 'p', 'z', 'Tau', 's', 'var_s', 'slope', 'intercept'])
     
     x, c = __preprocessing(x_old)
+    t = __time_positions(x)
     x, n = __missing_values_analysis(x, method = 'skip')
     
     # detrending
     slope, intercept = sens_slope(x_old)
-    x_detrend = x - np.arange(1,n+1) * slope
+    x_detrend = x - t * slope
     
     # PreWhitening
     acf_1 = __acf(x_detrend, nlags=1)[1]
@@ -462,7 +471,7 @@ def trend_free_pre_whitening_modification_test(x_old, alpha = 0.05):
     x = x_detrend[b] - x_detrend[a]*acf_1
 
     n = len(x)
-    x = x + np.arange(1,n+1) * slope
+    x = x + t[1:] * slope
     
     s = __mk_score(x, n)
     var_s = __variance_s(x, n)

@@ -422,3 +422,23 @@ def test_partial_test(NoTrend2dData,arbitrary_2d_data):
     assert result.var_s == 23740.695506142725
     assert result.slope == -0.5634920634920635
     assert result.intercept == 471.9761904761905
+
+def test_modified_tests_detrend_at_original_positions_with_missing_values():
+    t = np.arange(1, 61)
+    noise = np.random.default_rng(0).normal(size=60)
+    noise[20:40] = np.nan
+
+    # Sen's slope absorbs an added linear trend, so the residuals do not change
+    for test in (mk.hamed_rao_modification_test, mk.yue_wang_modification_test):
+        np.testing.assert_allclose(test(noise + 5 * t).var_s, test(noise).var_s)
+
+    x = noise + t
+    result = mk.trend_free_pre_whitening_modification_test(x)
+    keep = ~np.isnan(x)
+    residual = x[keep] - t[keep] * result.slope
+    y = residual - residual.mean()
+    acf_1 = np.sum(y[1:] * y[:-1]) / np.sum(y * y)
+    whitened = residual[1:] - acf_1 * residual[:-1] + t[keep][1:] * result.slope
+    expected = mk.original_test(whitened)
+    assert result.s == expected.s
+    np.testing.assert_allclose(result.var_s, expected.var_s)
